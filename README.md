@@ -22,8 +22,8 @@ A used link is remembered only in the browser that opened it. In another browser
 ## Cloudflare
 
 1. In the Cloudflare dashboard, create a Worker by importing this repository. Name it `pick-a-present`, leave the build command empty and use `npx wrangler deploy` as the deploy command. The database is created on the first deploy.
-2. In the Worker's settings, add a **secret** named `HOST_KEY` with at least 12 characters. This is the host password. Never commit it.
-3. Open the site with `/#host` at the end to sign in and create invites.
+2. In the Worker's settings, add a **secret** named `HOST_KEY` with at least 12 characters. This is the admin password. Never commit it.
+3. Open the site with `/#admin` at the end to create invites, see winners, reset the leaderboard and download everything as JSON.
 
 ### Change the prizes
 
