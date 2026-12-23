@@ -1,11 +1,11 @@
 // Makes invites for the GitHub Pages site.
 // Usage: node tools/make-invites.mjs <days until expiry> <how many | "Name 1" "Name 2" ...>
-// Adds encrypted entries to docs/invites.json (safe to publish) and writes the links and prizes
+// Adds encrypted entries to invites.json (safe to publish) and writes the links and prizes
 // to private-invites.txt (never commit that file).
 import { webcrypto as c } from "node:crypto";
 import { readFileSync, writeFileSync, existsSync, appendFileSync } from "node:fs";
 const PRIZES = [300, 300, 300, 500, 1000], SITE = "https://chimerakraken.github.io/pick-a-present/";
-const file = new URL("../docs/invites.json", import.meta.url), secret = new URL("../private-invites.txt", import.meta.url);
+const file = new URL("../invites.json", import.meta.url), secret = new URL("../private-invites.txt", import.meta.url);
 const [days, ...rest] = process.argv.slice(2);
 if (!(+days > 0) || !rest.length) { console.error("Usage: node tools/make-invites.mjs <days> <count | names...>"); process.exit(1); }
 const names = rest.length === 1 && /^\d+$/.test(rest[0]) ? Array(+rest[0]).fill("") : rest;

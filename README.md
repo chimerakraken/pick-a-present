@@ -4,14 +4,14 @@ A gift gacha. Each one-time invite opens one of five presents: 300, 300, 300, 50
 
 There are two versions:
 
-- `docs/`: the GitHub Pages site. No server. Each prize is drawn when the invite is made.
+- `index.html` and `invites.json`: the GitHub Pages site. No server. Each prize is drawn when the invite is made.
 - `src/worker.js`: the Cloudflare version. Links lock across devices and the host sees who won.
 
 ## GitHub Pages
 
-Settings > Pages > Deploy from a branch, then `master` and `/docs`. On GitHub Free the repository must be public.
+Settings > Pages > Deploy from a branch, then `master` and `/ (root)`. On GitHub Free the repository must be public.
 
-Make invites, then commit `docs/invites.json`:
+Make invites, then commit `invites.json`:
 
     node tools/make-invites.mjs 7 "Ana" "Ben"
 
