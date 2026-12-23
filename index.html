@@ -77,6 +77,18 @@ h1{font-size:clamp(36px,8vw,54px)}
   <form id="codeform" hidden><input id="code" aria-label="Invite link or code" placeholder="Paste your invite link or code" autocomplete="off" autocapitalize="off" spellcheck="false"><button class="btn">Go</button></form>
  </div>
 </main>
+<style>
+#board{background:var(--pine);color:var(--snow);padding:clamp(28px,5vw,52px) 16px}
+#board>div{max-width:620px;margin:auto}
+#board h2{font-size:32px;text-align:center}
+#board ol{list-style:none;margin:18px 0 0;padding:0}
+#board li{display:flex;gap:14px;align-items:center;padding:12px 4px;border-top:2px solid #2b7771;font-weight:700;font-size:18px}
+#board li span:first-child{flex:none;width:34px;font:400 22px "Lilita One",sans-serif;color:var(--pink)}
+#board li span:nth-child(2){flex:1;overflow-wrap:anywhere}
+#board li span:last-child{font:400 24px "Lilita One",sans-serif;color:var(--sun)}
+#boardmsg{text-align:center;margin-top:12px}
+</style>
+<section id="board"><div><h2>Leaderboard</h2><ol id="top"></ol><p id="boardmsg">Loading…</p></div></section>
 
 <script>
 {
@@ -218,6 +230,12 @@ async function route(){
 $('codeform').onsubmit=e=>{e.preventDefault();const v=$('code').value.trim().toLowerCase(),m=/gift-([a-z0-9]+)/.exec(v)||/^([a-z0-9]{6,40})$/.exec(v);if(m)location.hash='gift-'+m[1];else say('That doesn’t look like an invite. Paste the whole link.')};
 addEventListener('hashchange',route);
 
+/* The host adds winners from admin.html. */
+(async()=>{try{
+  const r=await fetch('leaderboard.json',{cache:'no-store'});if(!r.ok)throw 0;const {top}=await r.json();
+  $('top').replaceChildren(...top.map((t,i)=>{const li=document.createElement('li');for(const x of[i+1,t.name,money(t.prize)]){const e=document.createElement('span');e.textContent=x;li.append(e)}return li}));
+  $('boardmsg').textContent=top.length?'':'No winners yet.';
+}catch(_){$('boardmsg').textContent='The leaderboard couldn’t load.'}})();
 route();
 }
 </script>

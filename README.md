@@ -11,11 +11,13 @@ There are two versions:
 
 Settings > Pages > Deploy from a branch, then `master` and `/ (root)`. On GitHub Free the repository must be public.
 
-Make invites, then commit `invites.json`:
+Manage invites at `/admin.html`. It saves to this repository with a fine-grained GitHub token that you paste in once (this repository only, Contents: Read and write).
 
-    node tools/make-invites.mjs 7 "Ana" "Ben"
+- `admin.json`: invites, names and prizes, encrypted with the admin password.
+- `invites.json`: what guests' browsers read. Each prize can only be unlocked by its own link.
+- `leaderboard.json`: first names and prizes of invites marked paid.
 
-The number is days until expiry. Links and prizes go to `private-invites.txt`, which must never be committed.
+This repository is public, so keep the admin password long and random. There is no way to recover it.
 
 A used link is remembered only in the browser that opened it. In another browser it opens again, with the same prize.
 
