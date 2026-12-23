@@ -1,0 +1,225 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex"><meta name="referrer" content="no-referrer">
+<title>Pick a present</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Lilita+One&family=Nunito:wght@500;700;800&display=swap">
+<style>
+/* One festive palette in both themes: ribbon red, pine, pink, one yellow accent */
+:root{color-scheme:light;--red:#c2183a;--deep:#8f0d28;--pine:#0d5a55;--pink:#ffb3c4;--sun:#ffcb3d;--snow:#fff6f3;--ink:#3b0713}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+body{margin:0;background:var(--red);color:var(--snow);font:500 17px/1.5 Nunito,system-ui,sans-serif;overflow-x:clip}
+h1,h2{font-family:"Lilita One",Nunito,sans-serif;font-weight:400;line-height:1.05;margin:0;text-wrap:balance}
+p{margin:0}
+button,input{font:inherit}
+.btn{min-height:48px;padding:10px 22px;border:0;border-radius:14px;background:var(--sun);color:var(--ink);font-weight:800;cursor:pointer;box-shadow:0 4px 0 #b57f00}
+.btn:active{transform:translateY(3px);box-shadow:0 1px 0 #b57f00}
+.btn:disabled{opacity:.6;cursor:default}
+.plain{min-height:44px;padding:8px 14px;border:2px solid currentColor;border-radius:12px;background:none;color:inherit;font-weight:700;cursor:pointer}
+input{width:100%;min-height:48px;padding:10px 14px;border:2px solid var(--ink);border-radius:12px;background:#fff;color:var(--ink);font-size:17px}
+:focus-visible{outline:3px solid var(--sun);outline-offset:3px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+#stage{position:relative;overflow:hidden;min-height:min(100svh,820px);display:flex;flex-direction:column;padding:clamp(24px,5vh,52px) 16px 28px;text-align:center;
+ background:radial-gradient(circle at 50% 46%,#e23a57 0,#c2183a 58%)}
+#stage::after{content:"";position:absolute;z-index:0;inset:auto 0 0;height:32%;background:var(--deep)}
+#stage>*{position:relative;z-index:1}
+h1{font-size:clamp(36px,8vw,54px)}
+#sub{max-width:36ch;margin:10px auto 0;font-size:18px}
+#gifts{flex:1;display:grid;grid-template-columns:repeat(6,minmax(0,1fr));align-content:center;gap:0 6px;width:100%;max-width:460px;margin:4px auto}
+.gift{grid-column:span 2;border:0;background:none;padding:0;cursor:pointer;color:inherit;border-radius:20px;transition:transform .35s,opacity .35s;-webkit-tap-highlight-color:transparent}
+.gift:nth-child(4){grid-column:2/4}
+@media(min-width:640px){#gifts{grid-template-columns:repeat(5,minmax(0,1fr));max-width:1160px;gap:clamp(8px,1.6vw,20px)}.gift,.gift:nth-child(4){grid-column:auto}}
+.gift svg{display:block;width:100%;overflow:visible}
+.gift:disabled{cursor:default}
+.whole{transform-origin:100px 222px;animation:hop 3.2s infinite}
+.gift:nth-child(2) .whole{animation-delay:.5s}.gift:nth-child(3) .whole{animation-delay:1s}.gift:nth-child(4) .whole{animation-delay:1.5s}.gift:nth-child(5) .whole{animation-delay:2s}
+@keyframes hop{0%,58%,100%{transform:none}64%{transform:scale(1.07,.9)}74%{transform:translateY(-22px) scale(.97,1.05) rotate(-4deg)}82%{transform:translateY(-12px) rotate(4deg)}90%{transform:scale(1.05,.94)}}
+.bow{transform-origin:100px 96px;animation:sway 2.4s ease-in-out infinite alternate}
+@keyframes sway{from{transform:rotate(-4deg)}to{transform:rotate(4deg)}}
+.asleep .whole,.asleep .bow,.open .whole,.open .bow{animation:none}
+.lid{transform-origin:100px 110px;transition:transform .7s cubic-bezier(.2,.8,.4,1),opacity .5s .3s}
+.ticket{transition:transform .8s .15s cubic-bezier(.2,1.5,.4,1);visibility:hidden}
+.rays{opacity:0;transform-origin:100px 100px;transition:opacity .5s .2s}
+.picked{transform:scale(1.1);z-index:2}
+.dim{opacity:.45;transform:scale(.9)}
+.shake .whole{animation:shake .16s linear infinite}
+@keyframes shake{0%,100%{transform:rotate(-3deg)}50%{transform:rotate(3deg) translateY(-3px)}}
+.open .lid{transform:translate(64px,-120px) rotate(55deg);opacity:0}
+.open .ticket{visibility:visible;transform:translateY(-104px)}
+.won .rays{opacity:1;animation:turn 14s linear infinite}
+@keyframes turn{to{transform:rotate(360deg)}}
+.won{transform:scale(1.1);z-index:2;opacity:1}
+#notice{flex:1;display:grid;place-items:center}
+#notice svg{width:min(62vw,270px);overflow:visible}
+#notice.empty .lid{transform:translate(58px,-34px) rotate(38deg);opacity:1}
+#notice.empty .whole,#notice.empty .bow,#notice.closed .whole,#notice.closed .bow{animation:none}
+#notice.closed svg{opacity:.5}
+#act{min-height:92px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px}
+#msg{font-weight:700;max-width:42ch}
+#prize{font:400 clamp(44px,11vw,64px)/1 "Lilita One",sans-serif;color:var(--sun)}
+#codeform{display:flex;gap:10px;width:100%;max-width:420px}
+</style>
+<main id="stage">
+ <header><h1 id="title">Pick a present</h1><p id="sub">Five presents. You can only open one.</p></header>
+ <div id="notice" hidden aria-hidden="true"></div>
+ <div id="gifts" class="asleep" role="group" aria-label="Presents"></div>
+ <div id="act">
+  <p id="prize" hidden></p>
+  <p id="msg" role="status">Getting the presents ready…</p>
+  <button class="btn" id="go" hidden>Open this one</button>
+  <form id="codeform" hidden><input id="code" aria-label="Invite link or code" placeholder="Paste your invite link or code" autocomplete="off" autocapitalize="off" spellcheck="false"><button class="btn">Go</button></form>
+ </div>
+</main>
+
+<script>
+{
+const PRIZES=[300,300,300,500,1000], CUR='₱';
+const $=i=>document.getElementById(i), money=n=>CUR+Number(n).toLocaleString('en-US');
+const show=(id,on)=>$(id).hidden=!on, say=t=>$('msg').textContent=t;
+const wait=ms=>new Promise(r=>setTimeout(r,ms));
+const rand=n=>crypto.getRandomValues(new Uint32Array(1))[0]%n;
+const shuffle=a=>{a=[...a];for(let i=a.length-1;i>0;i--){const j=rand(i+1);[a[i],a[j]]=[a[j],a[i]]}return a};
+
+const looks=[['#fff1ea','#f0cfc6','#c2183a','#8f0d28','Cream'],['#138a80','#0d5a55','#ffcb3d','#d99a00','Teal'],['#ffb3c4','#ef8aa2','#fff6f3','#e9cfd0','Pink'],['#ffcb3d','#e5a81c','#138a80','#0d5a55','Yellow'],['#74307a','#561f5c','#ffb3c4','#ef8aa2','Purple']];
+$('gifts').innerHTML=looks.map(([a,b,r,s,n],i)=>`<button class="gift" type="button" disabled aria-label="${n} present"><svg viewBox="0 0 200 236" aria-hidden="true">
+<g class="rays">${Array.from({length:12},(_,k)=>`<path d="M100 100 86-30h28z" fill="#ffcb3d" opacity=".4" transform="rotate(${k*30} 100 100)"/>`).join('')}</g>
+<ellipse cx="106" cy="222" rx="86" ry="11" fill="#5c0418" opacity=".55"/>
+<g class="whole"><path d="M32 118h136v18H32z" fill="${s}"/>
+<g class="ticket"><rect x="38" y="126" width="124" height="66" rx="9" fill="#fff6f3"/><rect x="44" y="132" width="112" height="54" rx="6" fill="none" stroke="#c2183a" stroke-width="2.5" stroke-dasharray="5 4"/><text x="100" y="170" text-anchor="middle" font-family="Lilita One,sans-serif" font-size="32" fill="#c2183a"></text></g>
+<path d="M30 122h140v92q0 8-8 8H38q-8 0-8-8z" fill="${a}"/><path d="M134 122h36v92q0 8-8 8h-28z" fill="${b}"/>
+${i%3==0?'<g fill="#c2183a" opacity=".28"><circle cx="50" cy="146" r="6"/><circle cx="68" cy="176" r="6"/><circle cx="48" cy="202" r="6"/><circle cx="150" cy="152" r="6"/><circle cx="146" cy="194" r="6"/></g>':i%3==1?'<path d="M46 122v100M64 122v100M138 122v100M155 122v100" stroke="#fff6f3" stroke-width="4" opacity=".28"/>':'<path d="M30 152l25-22 25 22M30 182l25-22 25 22M30 212l25-22 25 22M120 152l25-22 25 22M120 182l25-22 25 22M120 212l25-22 25 22" fill="none" stroke="#c2183a" stroke-width="4" opacity=".3"/>'}
+<path d="M84 122h32v100H84z" fill="${r}"/><path d="M106 122h10v100h-10z" fill="${s}"/>
+<g class="lid"><rect x="20" y="94" width="160" height="32" rx="7" fill="${a}"/><path d="M136 94h37q7 0 7 7v18q0 7-7 7h-37z" fill="${b}"/><path d="M20 119h160q0 7-7 7H27q-7 0-7-7z" fill="#3b0713" opacity=".13"/><path d="M84 94h32v32H84z" fill="${r}"/><path d="M106 94h10v32h-10z" fill="${s}"/>
+<g class="bow"><path d="M94 88Q74 98 58 112l16-2 4 12q14-16 24-28z" fill="${s}"/><path d="M106 88q20 10 36 24l-16-2-4 12q-14-16-24-28z" fill="${s}"/><path d="M98 86C76 40 38 40 40 66c2 24 34 28 58 20z" fill="${r}"/><path d="M102 86c22-46 60-46 58-20-2 24-34 28-58 20z" fill="${r}"/><path d="M90 80C76 60 56 56 56 67c0 11 18 15 34 13z" fill="${s}"/><path d="M110 80c14-20 34-24 34-13 0 11-18 15-34 13z" fill="${s}"/><rect x="88" y="72" width="24" height="24" rx="8" fill="${r}"/><path d="M93 77q6-3 12 0" stroke="#fff" stroke-width="3" stroke-linecap="round" fill="none" opacity=".5"/></g></g></g></svg></button>`).join('');
+const boxes=[...document.querySelectorAll('.gift')];
+
+let mode='load',code='',pick=-1,busy=false,run=0;
+
+function reset(){
+  run++;show('notice',false);show('gifts',true);pick=-1;busy=false;$('gifts').className='';
+  boxes.forEach((b,i)=>{b.className='gift';b.disabled=false;b.setAttribute('aria-pressed','false');b.setAttribute('aria-label',looks[i][4]+' present');b.querySelector('text').textContent=''});
+  for(const i of['prize','go','codeform'])show(i,false);
+}
+function lock(title,text){reset();$('gifts').className='asleep';boxes.forEach(b=>b.disabled=true);$('title').textContent=title;$('sub').textContent='';say(text)}
+function fill(i,v){boxes[i].querySelector('text').textContent=money(v);boxes[i].setAttribute('aria-label',looks[i][4]+' present, '+money(v)+' inside')}
+/* Full-screen confetti in front of everything: two bursts from the present, then a shower from the top. */
+function confetti(b){
+  if(matchMedia('(prefers-reduced-motion:reduce)').matches)return;
+  document.getElementById('confetti')?.remove();
+  const c=document.createElement('canvas'),g=c.getContext('2d'),W=innerWidth,H=innerHeight,q=Math.min(devicePixelRatio||1,2);
+  c.id='confetti';c.width=W*q;c.height=H*q;c.style.cssText='position:fixed;inset:0;width:100%;height:100%;z-index:999;pointer-events:none';
+  document.body.append(c);g.scale(q,q);
+  const r=b.getBoundingClientRect(),ox=r.left+r.width/2,oy=r.top+r.height*.4,cs=['#ffcb3d','#ffb3c4','#1fb3a6','#fff6f3','#a34bab','#ff7a59'],R=Math.random,power=Math.max(H,600);
+  const bits=Array.from({length:230},(_,i)=>{const burst=i<130,a=-Math.PI/2+(R()-.5)*2.5,v=power*(.45+R()*.85);
+    return{x:burst?ox:R()*W,y:burst?oy:-20-R()*H*.5,vx:burst?Math.cos(a)*v:(R()-.5)*80,vy:burst?Math.sin(a)*v:120+R()*160,
+      t:burst?(i<80?0:.35):.5+R()*1.1,w:7+R()*8,h:10+R()*9,a:R()*7,s:(R()-.5)*9,f:R()*7,d:5+R()*7,round:i%5===0,c:cs[i%6]}});
+  const start=performance.now();let last=start;
+  (function frame(now){
+    const t=(now-start)/1000,dt=Math.min(.04,Math.max(0,(now-last)/1000));last=now;g.clearRect(0,0,W,H);let live=false;
+    for(const p of bits){
+      if(t<p.t){live=true;continue}
+      p.vx*=1-1.5*dt;p.vy+=(power*.95-p.vy*2.1)*dt;p.x+=(p.vx+Math.sin(t*3+p.f)*35)*dt;p.y+=p.vy*dt;p.a+=p.s*dt;
+      if(p.y>H+30)continue;live=true;
+      g.save();g.globalAlpha=Math.max(0,Math.min(1,5.5-t));g.translate(p.x,p.y);g.rotate(p.a);g.scale(1,Math.cos(t*p.d+p.f));g.fillStyle=p.c;
+      if(p.round){g.beginPath();g.arc(0,0,p.w/2,0,7);g.fill()}else g.fillRect(-p.w/2,-p.h/2,p.w,p.h);g.restore();
+    }
+    if(live&&t<5.5&&c.isConnected)requestAnimationFrame(frame);else c.remove();
+  })(start);
+}
+async function reveal(order,i,fresh){
+  const mine=run;
+  boxes.forEach((b,k)=>{b.disabled=true;b.classList.remove('shake','picked');b.classList.toggle('dim',k!==i)});
+  fill(i,order[i]);boxes[i].classList.add('open','won');
+  $('title').textContent=fresh?'You won!':'Already opened';$('sub').textContent='';
+  $('prize').textContent=money(order[i]);show('prize',true);
+  if(fresh){confetti(boxes[i]);await wait(1300);if(mine!==run)return}
+  boxes.forEach((b,k)=>{if(k!==i){fill(k,order[k]);b.classList.add('open')}});
+}
+
+boxes.forEach((b,i)=>b.onclick=()=>{
+  if(busy||mode!=='guest')return;
+  pick=i;boxes.forEach((x,k)=>{x.classList.toggle('picked',k===i);x.classList.toggle('dim',k!==i);x.setAttribute('aria-pressed',String(k===i))});
+  say('Sure? You can’t change your mind after this.');show('go',true);
+});
+
+$('go').onclick=async()=>{
+  if(busy||pick<0)return;
+  busy=true;show('go',false);boxes.forEach(b=>b.disabled=true);boxes[pick].classList.add('shake');say('Opening…');
+  const mine=run,i=pick,order=shuffle(PRIZES);
+  const res=await Promise.all([claim(i,order),wait(1400)]).then(r=>r[0]);
+  if(mine!==run)return;
+  if(res.won){say('Take a screenshot and send it to your host to claim it.');reveal(res.won.order,res.won.pick,true)}
+  else if(res.used)used(res.used);
+  else if(res.gone)invalid();
+  else if(res.expired)expired();
+  else{reset();say('Couldn’t save your pick, so nothing was opened. Check your connection and try again.')}
+};
+
+/* GitHub Pages has no server, so each invite's prize is drawn when the invite is made and stored encrypted in
+   invites.json. Only the code in the link can unlock it. Reopening a link always gives the same prize. */
+const enc=t=>new TextEncoder().encode(t),sha=t=>crypto.subtle.digest('SHA-256',enc(t));
+const hex=b=>[...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join('');
+const saved=id=>{try{return JSON.parse(localStorage.getItem('gift-'+id))}catch(_){return null}};
+async function lookup(){
+  const res=await fetch('invites.json',{cache:'no-store'});if(!res.ok)throw 0;
+  const id=hex(await sha('id:'+code)),e=(await res.json())[id];
+  if(!e)return{gone:1};
+  const mine=saved(id);if(mine)return{used:mine};
+  if(e.expires<=Date.now())return{expired:1};
+  const raw=Uint8Array.from(atob(e.data),c=>c.charCodeAt(0)),k=await crypto.subtle.importKey('raw',await sha('key:'+code),'AES-GCM',false,['decrypt']);
+  const d=JSON.parse(new TextDecoder().decode(await crypto.subtle.decrypt({name:'AES-GCM',iv:raw.slice(0,12)},k,raw.slice(12))));
+  return{id,name:d.name,prize:d.prize};
+}
+async function claim(i){
+  try{
+    const d=await lookup();if(!d.id)return d;
+    const rest=[...PRIZES];rest.splice(rest.indexOf(d.prize),1);
+    const order=shuffle(rest);order.splice(i,0,d.prize);
+    const won={opened:Date.now(),pick:i,order,prize:d.prize};
+    try{localStorage.setItem('gift-'+d.id,JSON.stringify(won))}catch(_){}
+    return{won};
+  }catch(_){return{fail:1}}
+}
+/* One page for each kind of dead link. */
+function notice(kind,title,sub,text){
+  lock(title,text);mode='notice';$('sub').textContent=sub;
+  show('gifts',false);show('notice',true);$('notice').className=kind;
+  $('notice').replaceChildren(boxes[kind==='empty'?1:0].querySelector('svg').cloneNode(true));
+  $('notice').querySelector('.rays').remove();
+}
+const invalid=()=>notice('closed','This invite isn’t valid','The link may be incomplete, or the host removed it.','Check that you opened the whole link, or ask your host for a new one.');
+const expired=()=>notice('closed','This invite has expired','It wasn’t opened in time.','Ask your host for a new one.');
+const used=d=>notice('empty','This invite was already used','Each invite opens one present, one time.','Opened '+new Date(d.opened).toLocaleString([],{dateStyle:'medium',timeStyle:'short'})+'. The prize was '+money(d.prize)+'.');
+
+async function route(){
+  const m=/^#gift-(.*)$/.exec(location.hash);
+  code=m?m[1].toLowerCase()||'-':'';
+  if(!code){
+    mode='landing';lock('Got an invite?','Paste the link or code your host sent you.');show('codeform',true);
+    return;
+  }
+  mode='load';lock('Pick a present','Finding your invite…');const mine=run;
+  try{
+    const d=await lookup();
+    if(mine!==run)return;
+    if(d.gone){invalid();return}
+    if(d.expired){expired();return}
+    if(d.used){used(d.used);return}
+    mode='guest';reset();$('title').textContent='Pick a present'+(d.name?', '+d.name:'');$('sub').textContent='Five presents. You can only open one.';say('Tap the one you want. Your prize was drawn when this invite was made.');
+  }catch(e){if(mine===run)lock('Pick a present','Couldn’t load your invite. Reload to try again. It hasn’t been used.')}
+}
+$('codeform').onsubmit=e=>{e.preventDefault();const v=$('code').value.trim().toLowerCase(),m=/gift-([a-z0-9]+)/.exec(v)||/^([a-z0-9]{6,40})$/.exec(v);if(m)location.hash='gift-'+m[1];else say('That doesn’t look like an invite. Paste the whole link.')};
+addEventListener('hashchange',route);
+
+route();
+}
+</script>
+</body>
+</html>

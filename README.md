@@ -2,20 +2,37 @@
 
 A gift gacha. Each one-time invite opens one of five presents: 300, 300, 300, 500 or 1000 pesos.
 
-## Deploy
+There are two versions:
+
+- `docs/`: the GitHub Pages site. No server. Each prize is drawn when the invite is made.
+- `src/worker.js`: the Cloudflare version. Links lock across devices and the host sees who won.
+
+## GitHub Pages
+
+Settings > Pages > Deploy from a branch, then `master` and `/docs`. On GitHub Free the repository must be public.
+
+Make invites, then commit `docs/invites.json`:
+
+    node tools/make-invites.mjs 7 "Ana" "Ben"
+
+The number is days until expiry. Links and prizes go to `private-invites.txt`, which must never be committed.
+
+A used link is remembered only in the browser that opened it. In another browser it opens again, with the same prize.
+
+## Cloudflare
 
 1. In the Cloudflare dashboard, create a Worker by importing this repository. Name it `pick-a-present`, leave the build command empty and use `npx wrangler deploy` as the deploy command. The database is created on the first deploy.
 2. In the Worker's settings, add a **secret** named `HOST_KEY` with at least 12 characters. This is the host password. Never commit it.
 3. Open the site with `/#host` at the end to sign in and create invites.
 
-## Change the prizes
+### Change the prizes
 
 Edit `PRIZES` at the top of `src/worker.js`. Keep exactly five amounts. For practice runs to match, also change `PRIZES` inside `PAGE` in the same file.
 
-## Run it locally
+### Run it locally
 
 Put `HOST_KEY=some-long-password` in a file named `.dev.vars`, then run `npm install` and `npm run dev`.
 
-## Take it down
+### Take it down
 
 Delete the Worker and its D1 database in Cloudflare.
