@@ -1,0 +1,8 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "pick-a-present",
+  "main": "src/worker.js",
+  "compatibility_date": "2025-01-01",
+  // No database ID on purpose: Wrangler creates the database on the first deploy.
+  "d1_databases": [{ "binding": "DB" }]
+}
