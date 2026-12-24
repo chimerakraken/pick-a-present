@@ -7,6 +7,10 @@
   {
    "name": "Test ****",
    "prize": 300
+  },
+  {
+   "name": "Guest",
+   "prize": 300
   }
  ]
 }
