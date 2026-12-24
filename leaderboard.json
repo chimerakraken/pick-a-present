@@ -9,15 +9,15 @@
    "prize": 1000
   },
   {
+   "name": "Guest",
+   "prize": 300
+  },
+  {
+   "name": "Guest",
+   "prize": 300
+  },
+  {
    "name": "Test ****",
-   "prize": 300
-  },
-  {
-   "name": "Guest",
-   "prize": 300
-  },
-  {
-   "name": "Guest",
    "prize": 300
   }
  ]
