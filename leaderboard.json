@@ -5,6 +5,10 @@
    "prize": 1000
   },
   {
+   "name": "Guest",
+   "prize": 1000
+  },
+  {
    "name": "Test ****",
    "prize": 300
   },
