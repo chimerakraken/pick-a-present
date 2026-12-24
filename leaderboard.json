@@ -23,6 +23,10 @@
   {
    "name": "Boss",
    "prize": 300
+  },
+  {
+   "name": "Dimpol",
+   "prize": 300
   }
  ]
 }
