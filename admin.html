@@ -40,6 +40,8 @@ li .who{flex:1 1 200px}li b{display:block;font-size:19px;overflow-wrap:anywhere}
   <span>On GitHub, create a <a href="https://github.com/settings/personal-access-tokens/new" rel="noopener" target="_blank">fine-grained token</a>. Choose “Only select repositories” and pick <b>pick-a-present</b>. Under permissions, set <b>Contents</b> to <b>Read and write</b>. Paste it here. It stays on this device, locked with your password.</span>
   <label for="tok">GitHub token<input id="tok" type="password" autocomplete="off"></label><button class="go">Connect</button>
  </form>
+ <h2>Someone opened a present?</h2>
+ <form id="claim"><label for="cc">Enter their claim code to reveal the prize<input id="cc" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="A1B-2C3" maxlength="12"></label><button class="go">Reveal prize</button></form>
  <h2>New invites</h2>
  <form id="make"><label for="names">Names, one per line<textarea id="names" placeholder="Juan Dela Cruz"></textarea></label>
  <label for="days">Expires<select id="days"><option value="1">After 1 day</option><option value="3">After 3 days</option><option value="7" selected>After 7 days</option><option value="30">After 30 days</option></select></label><button class="go">Create invites</button></form>
@@ -108,6 +110,7 @@ async function change(what,fn){
   }
   busy=false;document.querySelectorAll('button').forEach(b=>b.disabled=false);render();return ok;
 }
+const claimOf=async c=>hex(await sha('claim:'+c)).slice(0,6).toUpperCase(),opened=i=>!!(i.opened||i.paid);
 const find=(d,c)=>d.invites.find(i=>i.code===c);
 
 const el=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e};
@@ -119,14 +122,14 @@ async function copy(i,b){
 }
 function render(){
   if(!data)return;
-  const l=data.invites,unpaid=l.filter(i=>!i.paid&&i.expires>Date.now());
+  const l=data.invites,waiting=l.filter(i=>!opened(i)&&i.expires>Date.now()),due=l.filter(i=>opened(i)&&!i.paid);
   $('connect').hidden=!!token;$('forget').hidden=!token;
-  $('total').textContent=l.length?`${unpaid.length} active and unpaid, worth ${money(unpaid.reduce((a,i)=>a+i.prize,0))}. Paid so far: ${money(l.filter(i=>i.paid).reduce((a,i)=>a+i.prize,0))}.`:'No invites yet.';
+  $('total').textContent=l.length?`${waiting.length} not opened yet. To pay: ${money(due.reduce((a,i)=>a+i.prize,0))}. Paid so far: ${money(l.filter(i=>i.paid).reduce((a,i)=>a+i.prize,0))}.`:'No invites yet.';
   $('list').replaceChildren(...[...l].reverse().map(i=>{
-    const li=el('li'),w=el('div','who');w.append(el('b','',i.name||'Link ending '+i.code.slice(-4)),el('small','',i.paid?'Paid '+when(i.paid):i.expires<=Date.now()?'Expired':'Expires '+when(i.expires)));
-    li.append(w,el('span','sum',money(i.prize)));
-    if(!i.paid&&i.expires>Date.now())li.append(btn('Copy invite',b=>copy(i,b)));
-    li.append(btn(i.paid?'Undo paid':'Mark paid',()=>change(i.paid?'Marked unpaid.':'Marked paid and added to the leaderboard.',d=>{const x=find(d,i.code);if(x){x.paid=i.paid?0:Date.now();x.hidden=false}})));
+    const li=el('li'),w=el('div','who');w.append(el('b','',i.name||'Link ending '+i.code.slice(-4)),el('small','',i.paid?'Paid '+when(i.paid):opened(i)?'Opened, not paid yet':i.expires<=Date.now()?'Expired':'Expires '+when(i.expires)));
+    li.append(w,el(opened(i)?'span':'small',opened(i)?'sum':'',opened(i)?money(i.prize):'Prize hidden'));
+    if(!opened(i)&&i.expires>Date.now())li.append(btn('Copy invite',b=>copy(i,b)));
+    if(opened(i))li.append(btn(i.paid?'Undo paid':'Mark paid',()=>change(i.paid?'Marked unpaid.':'Marked paid and added to the leaderboard.',d=>{const x=find(d,i.code);if(x){x.opened=x.opened||x.paid||Date.now();x.paid=i.paid?0:Date.now();x.hidden=false}})));
     li.append(btn('Rename',()=>{const f=el('form','row'),n=el('input');n.value=i.name;n.maxLength=40;n.setAttribute('aria-label','New name');f.append(n,el('button','go','Save'));f.onsubmit=e=>{e.preventDefault();const v=n.value.trim();change('Renamed.',d=>{const x=find(d,i.code);if(x)x.name=v})};w.replaceChildren(f);n.focus()}));
     li.append(btn('Delete',b=>twice(b,'Tap again to delete',()=>change('Deleted. That link stops working.',d=>{d.invites=d.invites.filter(x=>x.code!==i.code)}))));
     return li}));
@@ -147,6 +150,15 @@ $('connect').onsubmit=async e=>{
   $('tok').value='';try{localStorage.setItem('gift-admin-token',JSON.stringify(await seal({token})))}catch(_){}
   say('Connected. You can create invites now.');render();
 };
+$('claim').onsubmit=async e=>{
+  e.preventDefault();const v=$('cc').value.toUpperCase().replace(/[^A-Z0-9]/g,'');
+  if(v.length!==6){say('A claim code has 6 characters, like A1B-2C3.');return}
+  let i=null;for(const x of data.invites)if(await claimOf(x.code)===v)i=x;
+  if(!i){say('No invite matches that code. Check it with your friend.');return}
+  const who=i.name||'Link ending '+i.code.slice(-4);
+  if(opened(i)){$('cc').value='';say(who+' already claimed '+money(i.prize)+(i.paid?', and it’s paid.':'. Not paid yet.'));return}
+  if(await change(who+' won '+money(i.prize)+'! Pay them, then tap Mark paid.',d=>{const x=find(d,i.code);if(x)x.opened=Date.now()}))$('cc').value='';
+};
 $('make').onsubmit=async e=>{
   e.preventDefault();const names=$('names').value.split('\n').map(s=>s.trim().slice(0,40)).filter(Boolean),days=+$('days').value;
   if(!names.length){say('Add at least one name.');$('names').focus();return}
@@ -154,7 +166,7 @@ $('make').onsubmit=async e=>{
   if(await change(names.length===1?'Invite created.':names.length+' invites created.',d=>{for(const name of names)d.invites.push({code:newCode(),name,prize:PRIZES[rand(PRIZES.length)],created:Date.now(),expires:Date.now()+days*864e5,paid:0,hidden:false})}))$('names').value='';
 };
 $('wipe').onclick=e=>twice(e.target,'Tap again to reset',()=>change('Leaderboard reset.',d=>d.invites.forEach(i=>{if(i.paid)i.hidden=true})));
-$('export').onclick=()=>{const a=el('a');a.href=URL.createObjectURL(new Blob([JSON.stringify({exported:new Date().toISOString(),...data},null,2)],{type:'application/json'}));a.download='pick-a-present-private.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),5000)};
+$('export').onclick=()=>{const a=el('a');a.href=URL.createObjectURL(new Blob([JSON.stringify({exported:new Date().toISOString(),invites:data.invites.map(i=>opened(i)?i:{...i,prize:'hidden until opened'})},null,2)],{type:'application/json'}));a.download='pick-a-present-private.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),5000)};
 $('out').onclick=()=>location.reload();
 $('forget').onclick=e=>twice(e.target,'Tap again to remove',()=>{try{localStorage.removeItem('gift-admin-token')}catch(_){}token='';say('Token removed from this device. You can also delete it on GitHub.');render()});
 }

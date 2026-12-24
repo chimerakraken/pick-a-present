@@ -167,7 +167,7 @@ $('go').onclick=async()=>{
   const mine=run,i=pick,order=shuffle(PRIZES);
   const res=await Promise.all([claim(i,order),wait(1400)]).then(r=>r[0]);
   if(mine!==run)return;
-  if(res.won){say('Take a screenshot and send it to your host to claim it.');reveal(res.won.order,res.won.pick,true)}
+  if(res.won){say('Claim code: '+res.won.claim+'. Send this code to your host to claim your prize.');reveal(res.won.order,res.won.pick,true)}
   else if(res.used)used(res.used);
   else if(res.gone)invalid();
   else if(res.expired)expired();
@@ -178,12 +178,14 @@ $('go').onclick=async()=>{
    invites.json. Only the code in the link can unlock it. Reopening a link always gives the same prize. */
 const enc=t=>new TextEncoder().encode(t),sha=t=>crypto.subtle.digest('SHA-256',enc(t));
 const hex=b=>[...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join('');
+/* Shown only after opening. The host types it into the admin page to reveal the prize there. */
+const claimCode=async()=>{const h=hex(await sha('claim:'+code)).toUpperCase();return h.slice(0,3)+'-'+h.slice(3,6)};
 const saved=id=>{try{return JSON.parse(localStorage.getItem('gift-'+id))}catch(_){return null}};
 async function lookup(){
   const res=await fetch('invites.json',{cache:'no-store'});if(!res.ok)throw 0;
   const id=hex(await sha('id:'+code)),e=(await res.json())[id];
   if(!e)return{gone:1};
-  const mine=saved(id);if(mine)return{used:mine};
+  const mine=saved(id);if(mine)return{used:{...mine,claim:await claimCode()}};
   if(e.expires<=Date.now())return{expired:1};
   const raw=Uint8Array.from(atob(e.data),c=>c.charCodeAt(0)),k=await crypto.subtle.importKey('raw',await sha('key:'+code),'AES-GCM',false,['decrypt']);
   const d=JSON.parse(new TextDecoder().decode(await crypto.subtle.decrypt({name:'AES-GCM',iv:raw.slice(0,12)},k,raw.slice(12))));
@@ -196,7 +198,7 @@ async function claim(i){
     const order=shuffle(rest);order.splice(i,0,d.prize);
     const won={opened:Date.now(),pick:i,order,prize:d.prize};
     try{localStorage.setItem('gift-'+d.id,JSON.stringify(won))}catch(_){}
-    return{won};
+    return{won:{...won,claim:await claimCode()}};
   }catch(_){return{fail:1}}
 }
 /* One page for each kind of dead link. */
@@ -208,7 +210,7 @@ function notice(kind,title,sub,text){
 }
 const invalid=()=>notice('closed','This invite isn’t valid','The link may be incomplete, or the host removed it.','Check that you opened the whole link, or ask your host for a new one.');
 const expired=()=>notice('closed','This invite has expired','It wasn’t opened in time.','Ask your host for a new one.');
-const used=d=>notice('empty','This invite was already used','Each invite opens one present, one time.','Opened '+new Date(d.opened).toLocaleString([],{dateStyle:'medium',timeStyle:'short'})+'. The prize was '+money(d.prize)+'.');
+const used=d=>notice('empty','This invite was already used','Each invite opens one present, one time.','Opened '+new Date(d.opened).toLocaleString([],{dateStyle:'medium',timeStyle:'short'})+'. The prize was '+money(d.prize)+'.'+(d.claim?' Claim code: '+d.claim+'.':''));
 
 async function route(){
   const m=/^#gift-(.*)$/.exec(location.hash);

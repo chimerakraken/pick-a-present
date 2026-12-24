@@ -13,6 +13,8 @@ Settings > Pages > Deploy from a branch, then `master` and `/ (root)`. On GitHub
 
 Manage invites at `/admin.html`. It saves to this repository with a fine-grained GitHub token that you paste in once (this repository only, Contents: Read and write).
 
+After opening a present, a guest sees a claim code. Entering it on the admin page reveals that prize. Until then the admin page keeps it hidden.
+
 - `admin.json`: invites, names and prizes, encrypted with the admin password.
 - `invites.json`: what guests' browsers read. Each prize can only be unlocked by its own link.
 - `leaderboard.json`: first names and prizes of invites marked paid.
