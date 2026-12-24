@@ -61,7 +61,7 @@ const rand=n=>{const m=Math.floor(2**32/n)*n;let x;do x=crypto.getRandomValues(n
 const newCode=()=>Array.from({length:16},()=>'abcdefghjkmnpqrstuvwxyz23456789'[rand(31)]).join('');
 const money=n=>'₱'+Number(n).toLocaleString('en-US'),when=t=>new Date(t).toLocaleString([],{dateStyle:'medium',timeStyle:'short'});
 const say=t=>{$('status').textContent=t;$('status').hidden=!t};
-const mask=n=>{const p=n.trim().split(/\s+/);return p.length>1?p[0]+' ****':p[0]};
+const mask=n=>n.trim()?[...n.trim()][0].toUpperCase()+'*****':'Guest';
 let pw='',data=null,token='',busy=false;
 
 /* Everything private is saved in admin.json, encrypted with the admin password. */
@@ -84,7 +84,7 @@ async function publicFiles(d){
     const ct=new Uint8Array(await C.encrypt({name:'AES-GCM',iv},k,enc(JSON.stringify({name:i.name,prize:i.prize}).padEnd(200))));
     const all=new Uint8Array(12+ct.length);all.set(iv);all.set(ct,12);inv[hex(await sha('id:'+i.code))]={expires:i.expires,data:b64(all)};
   }
-  const top=board(d).map(i=>({name:mask(i.name||'Guest'),prize:i.prize}));
+  const top=board(d).map(i=>({name:mask(i.name||''),prize:i.prize}));
   return{'invites.json':JSON.stringify(inv,null,1)+'\n','leaderboard.json':JSON.stringify({top},null,1)+'\n'};
 }
 const board=d=>d.invites.filter(i=>i.paid&&!i.hidden).sort((a,b)=>b.prize-a.prize||a.paid-b.paid);
