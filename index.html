@@ -167,7 +167,7 @@ $('go').onclick=async()=>{
   const mine=run,i=pick,order=shuffle(PRIZES);
   const res=await Promise.all([claim(i,order),wait(1400)]).then(r=>r[0]);
   if(mine!==run)return;
-  if(res.won){say('Claim code: '+res.won.claim+'. Take a screenshot of this and send it directly to me with your bank QR, so I can transfer your prize.');reveal(res.won.order,res.won.pick,true)}
+  if(res.won){say('Claim code: '+res.won.claim+'. Take a screenshot of this and send it directly to the host with your bank QR, so they can transfer your prize.');reveal(res.won.order,res.won.pick,true)}
   else if(res.used)used(res.used);
   else if(res.gone)invalid();
   else if(res.expired)expired();
@@ -210,7 +210,7 @@ function notice(kind,title,sub,text){
 }
 const invalid=()=>notice('closed','This invite isn’t valid','The link may be incomplete, or the host removed it.','Check that you opened the whole link, or ask your host for a new one.');
 const expired=()=>notice('closed','This invite has expired','It wasn’t opened in time.','Ask your host for a new one.');
-const used=d=>notice('empty','This invite was already used','Each invite opens one present, one time.','Opened '+new Date(d.opened).toLocaleString([],{dateStyle:'medium',timeStyle:'short'})+'. The prize was '+money(d.prize)+'.'+(d.claim?' Claim code: '+d.claim+'. If you haven’t claimed it yet, send me a screenshot of this with your bank QR.':''));
+const used=d=>notice('empty','This invite was already used','Each invite opens one present, one time.','Opened '+new Date(d.opened).toLocaleString([],{dateStyle:'medium',timeStyle:'short'})+'. The prize was '+money(d.prize)+'.'+(d.claim?' Claim code: '+d.claim+'. If you haven’t claimed it yet, send the host a screenshot of this with your bank QR.':''));
 
 async function route(){
   const m=/^#gift-(.*)$/.exec(location.hash);
