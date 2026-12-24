@@ -17,7 +17,7 @@ After opening a present, a guest sees a claim code. Entering it on the admin pag
 
 - `admin.json`: invites, names and prizes, encrypted with the admin password.
 - `invites.json`: what guests' browsers read. Each prize can only be unlocked by its own link.
-- `leaderboard.json`: first letters of names and prizes of invites marked paid.
+- `leaderboard.json`: first two letters of names and prizes of invites marked paid.
 
 This repository is public, so keep the admin password long and random. There is no way to recover it.
 

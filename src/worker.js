@@ -17,8 +17,8 @@ async function isHost(req, env) {
   return d === 0;
 }
 
-// Only the first letter ever leaves the server on the public leaderboard: "J*****".
-const mask = n => [...n.trim()][0].toUpperCase() + "*****";
+// Only the first two letters ever leave the server on the public leaderboard: "Ju*****".
+const mask = n => [...n.trim()].slice(0, 2).join("") + "*****";
 
 let ready;
 const setup = db => ready ||= db.batch([

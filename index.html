@@ -235,7 +235,7 @@ addEventListener('hashchange',route);
 /* The host adds winners from admin.html. */
 (async()=>{try{
   const r=await fetch('leaderboard.json',{cache:'no-store'});if(!r.ok)throw 0;const {top}=await r.json();
-  $('top').replaceChildren(...top.map((t,i)=>{const li=document.createElement('li');for(const x of[i+1,t.name==='Guest'?t.name:[...t.name][0].toUpperCase()+'*****',money(t.prize)]){const e=document.createElement('span');e.textContent=x;li.append(e)}return li}));
+  $('top').replaceChildren(...top.map((t,i)=>{const li=document.createElement('li');for(const x of[i+1,t.name==='Guest'?t.name:[...t.name.replace(/\*/g,'')].slice(0,2).join('')+'*****',money(t.prize)]){const e=document.createElement('span');e.textContent=x;li.append(e)}return li}));
   $('boardmsg').textContent=top.length?'':'No winners yet.';
 }catch(_){$('boardmsg').textContent='The leaderboard couldn’t load.'}})();
 route();
